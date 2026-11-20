@@ -1,0 +1,46 @@
+# First launch: language, login of the observer by code, then preparation of the device for
+# the school (the link stands for the scan of its QR code)
+appId: com.coachdigital.rdc
+---
+# A flow stopped while offline must not leave the next one without network
+- setAirplaneMode: disabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Continuer"
+    timeout: 90000
+- tapOn: "Français"
+- takeScreenshot: 01-langue
+- tapOn: "Continuer"
+- extendedWaitUntil:
+    visible: "Se connecter"
+    timeout: 20000
+- tapOn: "ex. nom@example.com"
+- inputText: ${COACH_EMAIL}
+- hideKeyboard
+- takeScreenshot: 02-connexion
+- tapOn: "Se connecter"
+- extendedWaitUntil:
+    visible: "Code de vérification"
+    timeout: 20000
+# Six boxes: the focus moves to the next one at each digit
+- tapOn:
+    point: "13%,29%"
+- inputText: ${OTP}
+- takeScreenshot: 03-code
+- tapOn: "Vérifier"
+- extendedWaitUntil:
+    visible: "Choisissez l'établissement"
+    timeout: 30000
+- takeScreenshot: 04-etablissement
+# What the scan of the QR code of the school does (debug builds only)
+- openLink: ${SCHOOL_LINK}
+- extendedWaitUntil:
+    visible: "Configuration terminée"
+    timeout: 240000
+- takeScreenshot: 05-configuration
+- tapOn: "Commencer"
+- extendedWaitUntil:
+    visible: "Nouvelle observation"
+    timeout: 30000
+- takeScreenshot: 06-accueil

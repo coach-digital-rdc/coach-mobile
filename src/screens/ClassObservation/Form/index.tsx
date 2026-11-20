@@ -72,6 +72,11 @@ const ChoiceRow: React.FC<{
             style={{flex: 1, maxWidth: 96}}
             accessibilityRole="radio"
             accessibilityState={{checked: selected}}
+            // Used by the end-to-end tests (B27), e.g. answer-2.1.1-medium
+            testID={`answer-${question.code}-${choice.label.replace(
+              'answer.',
+              '',
+            )}`}
             onPress={() => !selected && onPress(choice.value)}>
             <Text
               py="7px"
@@ -94,10 +99,11 @@ const ChoiceRow: React.FC<{
 };
 
 const ScorePicker: React.FC<{
+  code?: string;
   suggested?: number;
   score?: CompetenceScore;
   onPress: (value: number) => void;
-}> = ({suggested, score, onPress}) => {
+}> = ({code, suggested, score, onPress}) => {
   const {t} = useTranslation();
   const value = score?.value ?? suggested;
   const changed =
@@ -144,6 +150,7 @@ const ScorePicker: React.FC<{
               style={{flex: 1}}
               accessibilityRole="radio"
               accessibilityState={{checked: selected}}
+              testID={`score-${code}-${n}`}
               onPress={() => onPress(n)}>
               <Center
                 h="40px"
@@ -474,6 +481,7 @@ const ClassObservationForm: React.FC = () => {
                   ))}
                   {competence.has_global_score && (
                     <ScorePicker
+                      code={competence.code}
                       suggested={suggestedScore(competence)}
                       score={scores[competence.id]}
                       onPress={value => setScore(competence, value)}
