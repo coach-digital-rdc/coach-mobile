@@ -298,6 +298,7 @@ const enTranslation = {
       pdp: 'Development plans',
       signatures: 'Signatures',
       teachers: 'Teachers',
+      circles: 'Learning circles',
     },
     offline: 'No connection at the moment',
     button: 'Synchronise now',

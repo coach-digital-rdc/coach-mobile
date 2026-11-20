@@ -299,6 +299,7 @@ const frTranslation = {
       pdp: 'Plans de développement',
       signatures: 'Signatures',
       teachers: 'Enseignant.e.s',
+      circles: "Cercles d'apprentissage",
     },
     offline: 'Pas de connexion pour le moment',
     button: 'Synchroniser maintenant',

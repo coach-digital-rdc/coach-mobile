@@ -142,6 +142,8 @@ const SyncService = {
       {key: 'pdp', count: await count(pending('pdp'))},
       {key: 'signatures', count: await count(pending('session_signature'))},
       {key: 'teachers', count: await count(pending('teacher'))},
+      // Learning circles run on the device (B22)
+      {key: 'circles', count: await count(pending('TLC_evaluation'))},
     ];
     return items.filter(item => item.count > 0);
   },

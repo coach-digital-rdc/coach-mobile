@@ -229,11 +229,16 @@ const TlcUnitScreen: React.FC = () => {
 
   const add = () => {
     const name = newName.trim();
-    if (!name || people.some(person => person.name === name)) {
+    if (!name) {
       return;
     }
-    setPeople(current => [...current, {name, detail: t('tlc.unit.added')}]);
-    setPresent(current => [...current, name]);
+    // A name already on the list checks that teacher instead of adding a second one
+    if (!people.some(person => person.name === name)) {
+      setPeople(current => [...current, {name, detail: t('tlc.unit.added')}]);
+    }
+    setPresent(current =>
+      current.includes(name) ? current : [...current, name],
+    );
     setNewName('');
   };
 
@@ -493,6 +498,8 @@ const TlcUnitScreen: React.FC = () => {
                   key={value}
                   accessibilityRole="radio"
                   accessibilityState={{checked: rating === value}}
+                  // Used by the end-to-end tests (B27)
+                  testID={`rating-${value}`}
                   onPress={() => setRating(value)}>
                   <Icon
                     name="star-solid"
@@ -544,6 +551,7 @@ const TlcUnitScreen: React.FC = () => {
         <Button
           w="full"
           mb={0}
+          testID="tlc-next"
           isLoading={isSaving}
           disabled={
             (page === 0 && participants.length === 0) ||
