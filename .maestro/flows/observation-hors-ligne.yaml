@@ -1,0 +1,210 @@
+# B27: complete observation made offline, closed with its PDF, then synchronised; the server
+# must then hold it (checked by scripts/verifier-seance.js)
+appId: com.coachdigital.rdc
+name: Observation complète hors ligne puis synchronisation
+---
+- runFlow: ../subflows/preparer-appareil.yaml
+
+# A teacher of the school
+- tapOn: "Nouvelle observation"
+- tapOn: "Ajouter un enseignant"
+- tapOn: "ex. MUKENDI"
+- inputText: "KABEYA"
+- tapOn: "ex. Daniel"
+- inputText: "Ruth"
+- hideKeyboard
+- tapOn: "Féminin"
+# The label and the drop-down list have the same text
+- tapOn:
+    text: "Discipline principale"
+    index: 1
+- tapOn: "Mathématiques"
+- tapOn: "Ajouter l'enseignant.e"
+- tapOn: "Ruth KABEYA"
+
+# From here, no network until the end of the observation
+- setAirplaneMode: enabled
+
+# 1. Preparation and checklist
+- tapOn: "Commencer la préparation"
+- tapOn: "Enregistrer et continuer"
+- extendedWaitUntil:
+    visible: "Démarrer l'observation"
+    timeout: 15000
+- tapOn:
+    text: "Oui"
+    index: 0
+- tapOn:
+    text: "Non"
+    index: 1
+- takeScreenshot: 10-checklist
+- tapOn: "Démarrer l'observation"
+
+# 2. Observation: a timestamped note, then the end of the observation
+- tapOn: "Décrivez ce que vous observez…"
+- inputText: "Travail en groupes, consignes au tableau"
+- tapOn: "Ajouter la note"
+- hideKeyboard
+- assertVisible: "Travail en groupes, consignes au tableau"
+- tapOn: "Terminer l'observation"
+- extendedWaitUntil:
+    visible: "Terminer l'observation ?"
+    timeout: 30000
+- tapOn: "Terminer"
+# The end of the observation opens the scoring
+- extendedWaitUntil:
+    visible: "Cotation"
+    timeout: 30000
+- takeScreenshot: 11-cotation-ouverte
+
+# 3. Scoring of the 30 behaviours (global scores proposed by the app)
+- runFlow: ../subflows/coter-la-grille.yaml
+- takeScreenshot: 12-cotation
+- scrollUntilVisible:
+    element: "Terminer la cotation"
+    direction: DOWN
+- tapOn: "Terminer la cotation"
+
+# PDP generated from the scoring by the published rules, validated with the teacher
+- extendedWaitUntil:
+    visible: "Plan de développement professionnel"
+    timeout: 30000
+- takeScreenshot: 13-pdp
+- scrollUntilVisible:
+    element: "Valider le PDP"
+    direction: DOWN
+- tapOn: "Valider le PDP"
+- tapOn: "Valider"
+- scrollUntilVisible:
+    element: "Continuer"
+    direction: DOWN
+- tapOn: "Continuer"
+
+# 4. Closing (the keyboard is closed by touching the header: hideKeyboard may go back): advice, place, appreciation proposed by the app, signatures
+- extendedWaitUntil:
+    visible: "Conseils et horaires"
+    timeout: 20000
+- tapOn: "Points forts à maintenir, conseils pratiques pour la prochaine séquence…"
+- inputText: "Varier les activités de groupe"
+- tapOn: "Observation de classe"
+# "Fait à" is filled by the app when the place is known
+- scrollUntilVisible:
+    element: "Fait à"
+    direction: DOWN
+- runFlow:
+    when:
+      visible: "ex. Kinshasa"
+    commands:
+      - tapOn: "ex. Kinshasa"
+      - inputText: "Kinshasa"
+      - pressKey: Enter
+- takeScreenshot: 14-conseils
+- scrollUntilVisible:
+    element: "Passer aux signatures"
+    direction: DOWN
+- tapOn: "Passer aux signatures"
+
+- extendedWaitUntil:
+    visible: "Refuse de signer"
+    timeout: 20000
+# The boxes may be tapped while the screen still moves: tapped again until the reason shows
+- repeat:
+    while:
+      notVisible: "ex. l'enseignant.e conteste la cotation du sous-domaine III.1"
+    times: 3
+    commands:
+      - tapOn: "Refuse de signer"
+      - waitForAnimationToEnd
+- tapOn: "ex. l'enseignant.e conteste la cotation du sous-domaine III.1"
+- inputText: "Souhaite relire la fiche"
+- tapOn: "Observation de classe"
+- scrollUntilVisible:
+    element: "Absent.e"
+    direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
+- repeat:
+    while:
+      notVisible: "ex. en réunion à la sous-division"
+    times: 3
+    commands:
+      - tapOn: "Absent.e"
+      - waitForAnimationToEnd
+- tapOn: "ex. en réunion à la sous-division"
+- inputText: "En réunion"
+- tapOn: "Observation de classe"
+- scrollUntilVisible:
+    element: "Touchez pour signer"
+    direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
+- tapOn: "Touchez pour signer"
+# The drawing area is in the sheet at the bottom of the screen
+- extendedWaitUntil:
+    visible: "Valider la signature"
+    timeout: 10000
+- swipe:
+    start: "15%,74%"
+    end: "85%,83%"
+    duration: 700
+- swipe:
+    start: "20%,83%"
+    end: "80%,75%"
+    duration: 700
+- tapOn: "Valider la signature"
+- takeScreenshot: 15-signatures
+- scrollUntilVisible:
+    element: "Clôturer la séance"
+    direction: DOWN
+- tapOn: "Clôturer la séance"
+- tapOn: "Clôturer"
+
+# Closed offline: waiting for the synchronisation, the PDF made on the device
+- extendedWaitUntil:
+    visible: "Séance clôturée"
+    timeout: 30000
+- assertVisible: "En attente"
+- takeScreenshot: 16-cloturee
+- tapOn: "Voir les documents PDF"
+- extendedWaitUntil:
+    visible: "Télécharger"
+    timeout: 90000
+- assertVisible: "Fiche d'observation"
+- assertVisible: "PDP (rapport de coaching)"
+- takeScreenshot: 17-pdf
+- back
+
+# Network back: the session is sent, then the server holds it complete
+- setAirplaneMode: disabled
+- scrollUntilVisible:
+    element: "Revenir à l'accueil"
+    direction: DOWN
+    optional: true
+- tapOn:
+    text: "Revenir à l'accueil"
+    optional: true
+- extendedWaitUntil:
+    visible: "Synchronisation"
+    timeout: 20000
+- tapOn: "Synchronisation"
+- extendedWaitUntil:
+    visible: "Synchroniser maintenant"
+    timeout: 20000
+- tapOn: "Synchroniser maintenant"
+- extendedWaitUntil:
+    visible: "Synchronisation réussie"
+    timeout: 120000
+- assertVisible: "Tout est synchronisé"
+- takeScreenshot: 18-synchronise
+- runScript:
+    file: ../scripts/verifier-seance.js
+    env:
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_CODE: ${ADMIN_CODE}
+- assertTrue: ${output.verification.statut == 'COMPLETED'}
+- assertTrue: ${output.verification.reponses == 30}
+- assertTrue: ${output.verification.cotes == 4}
+- assertTrue: ${output.verification.pdp == 'VALIDATED' && output.verification.objectifs > 0}
+- assertTrue: ${output.verification.notes == 1}
+- assertTrue: ${output.verification.signatures == 1}
+- assertTrue: ${output.verification.seancesTableauDeBord == 1}

@@ -9,5 +9,15 @@
         tools:targetApi="28"
         tools:ignore="GoogleAppIndexingWarning">
         <activity android:name="com.facebook.react.devsupport.DevSettingsActivity" android:exported="false" />
+
+        <!-- Debug builds only: links of the end-to-end tests (B27), see src/components/E2eLinks -->
+        <activity android:name=".MainActivity" tools:node="merge">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="coachdigital" android:host="e2e" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

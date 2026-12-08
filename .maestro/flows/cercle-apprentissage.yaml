@@ -1,0 +1,67 @@
+# B22 and B27: a learning circle run offline with two teachers added on the spot, then sent at
+# the synchronisation; the server must then hold it with its participants
+appId: com.coachdigital.rdc
+name: Cercle d'apprentissage hors ligne puis synchronisation
+---
+- runFlow: ../subflows/preparer-appareil.yaml
+- setAirplaneMode: enabled
+
+- tapOn: "Cercles d'apprentissage"
+- tapOn: "Unité 1 · Utiliser un langage positif"
+- tapOn: "Commencer l'unité"
+
+# Attendance: two teachers who are not on the list of the school
+- tapOn: "Nom et prénom"
+- inputText: "Grace MBUYI"
+- tapOn: "Ajouter"
+- tapOn: "Nom et prénom"
+- inputText: "Ruth KABEYA"
+- tapOn: "Ajouter"
+# The keyboard may stay open: the next button stays above it
+- assertVisible: "Grace MBUYI"
+- assertVisible: "Ruth KABEYA"
+- takeScreenshot: 20-presence
+
+# The steps of the unit, up to the rating of the participation
+- repeat:
+    while:
+      notVisible: "Comment évaluez-vous la participation des enseignant.e.s ?"
+    times: 12
+    commands:
+      - tapOn:
+          id: "tlc-next"
+      - waitForAnimationToEnd
+- tapOn:
+    id: "rating-4"
+- takeScreenshot: 21-evaluation
+- tapOn: "Terminer la séance"
+- extendedWaitUntil:
+    visible: "Séance de cercle enregistrée.*"
+    timeout: 15000
+
+- setAirplaneMode: disabled
+- tapOn:
+    text: "Accueil"
+    optional: true
+- extendedWaitUntil:
+    visible: "Synchronisation"
+    timeout: 20000
+- tapOn: "Synchronisation"
+# The circle waits to be sent
+- extendedWaitUntil:
+    visible: "Synchroniser maintenant"
+    timeout: 20000
+- assertVisible: "Éléments à envoyer"
+- assertVisible: "Cercles d'apprentissage"
+- tapOn: "Synchroniser maintenant"
+- extendedWaitUntil:
+    visible: "Synchronisation réussie"
+    timeout: 120000
+- assertVisible: "Tout est synchronisé"
+- runScript:
+    file: ../scripts/verifier-cercle.js
+    env:
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_CODE: ${ADMIN_CODE}
+- assertTrue: ${output.cercle.participants == 2}
+- assertTrue: ${output.cercle.evaluation == '4'}

@@ -1,0 +1,21 @@
+# B28: below the minimum version published by the server, the app asks for the update and
+# cannot be used. Run against a server that requires a newer version:
+#   (cd coach-backend && E2E_APP_MIN_VERSION=9.0.0 E2E_APP_LATEST_VERSION=9.0.0 npm run e2e:server)
+#   .maestro/run.sh .maestro/mise-a-jour
+appId: com.coachdigital.rdc
+name: Mise à jour obligatoire
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Nouvelle version disponible"
+    timeout: 90000
+- assertVisible: "Mettre à jour"
+- assertNotVisible: "Plus tard"
+- takeScreenshot: 30-mise-a-jour
+# Neither the back button nor a touch outside the dialog closes it
+- back
+- assertVisible: "Nouvelle version disponible"
+- tapOn:
+    point: "50%,15%"
+- assertVisible: "Nouvelle version disponible"

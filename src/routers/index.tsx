@@ -39,10 +39,12 @@ import LoginScreen from '../screens/Login/Main';
 import OTPScreen from '../screens/Login/OTP';
 import SignupScreen from '../screens/SignUp/Main';
 import SignupSuccessScreen from '../screens/SignUp/Success';
+import E2eLinks from '../components/E2eLinks';
 
 const RouterProvider: React.FC = () => {
   return (
     <VStack bg="white" flex={1} w="full">
+      {__DEV__ && <E2eLinks />}
       <Routes>
         <Route path={PathRoutes.splash} Component={SplashScreen} />
         <Route path={PathRoutes.language} Component={LanguageScreen} />
