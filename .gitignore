@@ -62,5 +62,10 @@ yarn-error.log
 # Temporary files created by Metro to check the health of the file watcher
 .metro-health-check*
 .env
+# Settings of the other builds (e.g. .env.demo, read with APP_ENV=demo)
+.env.*
+!.env.example
+# Keys of the published versions
+*.jks
 # Results of the Maestro runs
 .maestro/out

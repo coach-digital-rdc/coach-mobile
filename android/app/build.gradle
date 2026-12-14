@@ -90,8 +90,10 @@ android {
         manifestPlaceholders = [appIcon: "@mipmap/ic_launcher", appRoundIcon: "@mipmap/ic_launcher_round"]
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
+        // versionName is compared with APP_LATEST_VERSION / APP_MIN_VERSION of the server;
+        // versionCode goes up by one at each published version
         versionCode 1
-        versionName '1.0'
+        versionName '1.0.0'
         missingDimensionStrategy 'react-native-camera', 'general'
     }
     signingConfigs {
@@ -101,15 +103,30 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Key of the published versions (B32), never in the repository: its path and passwords
+        // are read from ~/.gradle/gradle.properties (see README). The same key must sign every
+        // version, otherwise the phones cannot install the updates.
+        if (project.hasProperty('COACH_RELEASE_STORE_FILE')) {
+            release {
+                storeFile file(COACH_RELEASE_STORE_FILE)
+                storePassword COACH_RELEASE_STORE_PASSWORD
+                keyAlias COACH_RELEASE_KEY_ALIAS
+                keyPassword COACH_RELEASE_KEY_PASSWORD
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // Signed with the release key when it is configured; otherwise with the debug key,
+            // for a local check only (such an APK must not be distributed)
+            signingConfig project.hasProperty('COACH_RELEASE_STORE_FILE') ? signingConfigs.release : signingConfigs.debug
+            // Phones only (ARM): the x86 libraries of the emulators would double the size of the APK
+            ndk {
+                abiFilters "armeabi-v7a", "arm64-v8a"
+            }
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
